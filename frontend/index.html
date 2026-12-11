@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIKE STORE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #e8e8e8; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Navbar */
+    header {
+      background: #ffffff;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid #ddd;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand-icon {
+      font-size: 28px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 420px;
+      background: #f1f1f1;
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      outline: none;
+      font-size: 14px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 18px; font-size: 20px; }
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      font-size: 20px;
+    }
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background: #111;
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Toast "Producto añadido" */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #66cc33;
+      color: #111;
+      font-weight: 600;
+      padding: 8px 22px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 100;
+    }
+
+    /* Contenedor principal */
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .view { display: none; padding: 28px 36px 40px; }
+    .view.active { display: block; }
+
+    /* Home */
+    .hero {
+      width: calc(100% + 72px);
+      margin: -28px -36px 20px;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .quote {
+      text-align: center;
+      font-style: italic;
+      font-size: 17px;
+      margin: 18px 0 28px;
+      color: #222;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .option-card {
+      background: #f7f7f7;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .option-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .option-card h3 { font-size: 15px; margin-bottom: 4px; }
+    .option-card p { font-size: 11px; color: #666; margin-bottom: 12px; }
+    .btn-blue {
+      background: #4285f4;
+      color: #fff;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      align-self: center;
+    }
+    .btn-blue:hover { background: #3367d6; }
+
+    /* Catálogo */
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .product-card {
+      background: #f8f8f8;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .product-card img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .product-name { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .product-desc { font-size: 10px; color: #666; margin-bottom: 8px; }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .add-btn {
+      background: #e5e7eb;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 7px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .add-btn:hover { background: #d1d5db; }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-dark {
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 8px 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Carrito */
+    .cart-item {
+      max-width: 240px;
+      margin: 16px auto 28px;
+      background: #f8f8f8;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .cart-item img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+    .cart-actions { display: flex; justify-content: center; gap: 16px; margin-top: 24px; }
+
+    /* Pasarela de pago */
+    .pay-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 24px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; max-width: 480px; margin: 0 auto 14px; }
+    .input-soft {
+      background: #f3f3f3;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      width: 100%;
+    }
+    .terms-row { text-align: center; font-size: 11px; margin: 10px 0 18px; }
+    .pay-summary { max-width: 180px; margin: 0 auto 20px; text-align: center; font-size: 11px; }
+    .pay-summary img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; margin: 6px 0; }
+
+    /* Registro */
+    .register-box {
+      max-width: 380px;
+      margin: 20px auto;
+      background: #f7f7f7;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .register-box h2 { font-style: italic; font-size: 22px; margin-bottom: 18px; }
+    .register-box .form-grid-2 { gap: 10px; }
+    .welcome-box {
+      max-width: 380px;
+      margin: 24px auto;
+      background: #f7f7f7;
+      border-radius: 18px;
+      padding: 64px 20px;
+      text-align: center;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 19px;
+    }
+
+    /* Footer */
+    footer {
+      background: #c4c4c4;
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto 24px;
+    }
+    .footer-brand { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+    .footer-links { text-align: right; font-size: 11px; color: #333; line-height: 1.6; }
+
+    @media (max-width: 768px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-icon" onclick="irVista('home')" title="Inicio">🚲</div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="searchInput" type="text" placeholder="Buscar..." oninput="buscarProductos()" />
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="irVista('carrito')" title="Carrito de compras">
+        🛒 <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="nav-btn" onclick="irVista('registro')" title="Registrarse">👤</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">Producto añadido</div>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <img class="hero" src="https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=1200" alt="Ciclistas en ruta" />
+      <p class="quote">“La bicicleta te lleva a lugares que tu coche nunca conocerá”</p>
+      <h2 class="section-title">Busca tu mejor opción...</h2>
+      <div class="options-grid">
+        <div class="option-card">
+          <div>
+            <img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600" alt="Bicicletas" />
+            <h3>Bicicletas</h3>
+            <p>Las mejores bicicletas del mercado</p>
+          </div>
+          <button class="btn-blue" onclick="abrirCatalogo('bicicletas')">Mostrar</button>
+        </div>
+        <div class="option-card">
+          <div>
+            <img src="https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=600" alt="Componentes" />
+            <h3>Componentes</h3>
+            <p>Agrega las mejores características a tu bicicleta</p>
+          </div>
+          <button class="btn-blue" onclick="abrirCatalogo('componentes')">Mostrar</button>
+        </div>
+        <div class="option-card">
+          <div>
+            <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?w=600" alt="Registrarte" />
+            <h3>Registrarte</h3>
+            <p>Regístrate para más opciones hechas para ti</p>
+          </div>
+          <button class="btn-blue" onclick="irVista('registro')">Mostrar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOGO (BICICLETAS / COMPONENTES) -->
+    <section id="view-catalogo" class="view">
+      <div class="catalog-header">
+        <h2 id="catalogoTitulo" class="section-title" style="margin:0;">Bicicletas</h2>
+        <button class="btn-outline" onclick="irVista('home')">Volver</button>
+      </div>
+      <div id="catalogoGrid" class="products-grid"></div>
+    </section>
+
+    <!-- CARRITO DE COMPRAS -->
+    <section id="view-carrito" class="view">
+      <h2 class="pay-title">CARRITO DE COMPRAS</h2>
+      <div id="carritoContenido"></div>
+      <h3 class="section-title" style="margin-top:28px;">Recomendaciones</h3>
+      <div id="recomendacionesGrid" class="products-grid"></div>
+      <div class="cart-actions">
+        <button class="btn-outline" onclick="irVista('home')">Seguir observando</button>
+        <button class="btn-dark" onclick="irVista('pago')">Comprar</button>
+      </div>
+    </section>
+
+    <!-- PASARELA DE PAGO -->
+    <section id="view-pago" class="view">
+      <h2 class="pay-title">PASARELA DE PAGO</h2>
+      <form id="pagoForm" onsubmit="procesarPago(event)">
+        <div class="form-grid-2">
+          <input class="input-soft" type="text" id="payNombres" placeholder="Nombres" required />
+          <input class="input-soft" type="text" id="payApellidos" placeholder="Apellidos" required />
+          <input class="input-soft" type="text" id="payCelular" placeholder="Celular" required />
+          <input class="input-soft" type="text" id="payTarjeta" placeholder="Tarjeta" required />
+          <input class="input-soft" type="text" id="payCvc" placeholder="CVC" required />
+          <input class="input-soft" type="text" id="payCaducidad" placeholder="Caducidad (MM/AA)" required />
+        </div>
+        <div class="terms-row">
+          <label><input type="checkbox" id="payTerminos" required /> Aceptar los términos y condiciones</label>
+        </div>
+        <div id="resumenCompra" class="pay-summary"></div>
+        <div class="cart-actions">
+          <button type="button" class="btn-outline" onclick="irVista('carrito')">Regresar</button>
+          <button type="submit" class="btn-dark">Comprar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REGISTRO -->
+    <section id="view-registro" class="view">
+      <div class="register-box" id="registroCard">
+        <h2>Registrarse</h2>
+        <form onsubmit="registrarUsuario(event)">
+          <div class="form-grid-2">
+            <input class="input-soft" type="text" id="regNombres" placeholder="Nombres" required />
+            <input class="input-soft" type="text" id="regApellidos" placeholder="Apellidos" required />
+            <input class="input-soft" type="text" id="regCelular" placeholder="Celular" required />
+            <input class="input-soft" type="email" id="regEmail" placeholder="Email" required />
+          </div>
+          <button type="submit" class="btn-dark" style="width:140px; margin-top:8px;">Registrar</button>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn-outline" style="border:none; background:transparent; font-size:12px;" onclick="irVista('home')">Regresar</button>
+          </div>
+        </form>
+      </div>
+      <div class="welcome-box" id="bienvenidaCard" style="display:none;" onclick="irVista('home')">
+        Bienvenido a Bike store!!!
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <span style="font-size:38px;">🚲</span>
+      <span class="footer-brand">BIKE STORE</span>
+    </div>
+    <div class="footer-links">
+      <div>Privacidad</div>
+      <div>Términos y condiciones</div>
+      <div>Cookies</div>
+      <div>Ley Europea</div>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api';
+    const sesionId = localStorage.getItem('bikestore_sesion') || (() => {
+      const id = 'sess_' + Math.random().toString(36).slice(2, 11);
+      localStorage.setItem('bikestore_sesion', id);
+      return id;
+    })();
+
+    let categoriaActual = 'bicicletas';
+    let productosCache = [];
+
+    function formatoCOP(valor) {
+      return Number(valor).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    }
+
+    function mostrarToast(msg = 'Producto añadido') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 1800);
+    }
+
+    function irVista(nombre) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + nombre).classList.add('active');
+      if (nombre === 'carrito') cargarCarrito();
+      if (nombre === 'pago') cargarResumenPago();
+      if (nombre === 'registro') {
+        document.getElementById('registroCard').style.display = 'block';
+        document.getElementById('bienvenidaCard').style.display = 'none';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function cargarProductos(categoria = null, buscar = '') {
+      const params = new URLSearchParams();
+      if (categoria) params.append('categoria', categoria);
+      if (buscar) params.append('buscar', buscar);
+      const res = await fetch(`${API_URL}/productos?${params.toString()}`);
+      return await res.json();
+    }
+
+    async function abrirCatalogo(categoria) {
+      categoriaActual = categoria;
+      document.getElementById('catalogoTitulo').textContent =
+        categoria === 'bicicletas' ? 'Bicicletas' : 'Componentes';
+      const lista = await cargarProductos(categoria, document.getElementById('searchInput').value);
+      renderGrid('catalogoGrid', lista);
+      irVista('catalogo');
+    }
+
+    async function buscarProductos() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+      const lista = await cargarProductos(null, q);
+      document.getElementById('catalogoTitulo').textContent = `Resultados para "${q}"`;
+      renderGrid('catalogoGrid', lista);
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-catalogo').classList.add('active');
+    }
+
+    function renderGrid(containerId, lista) {
+      const grid = document.getElementById(containerId);
+      if (!lista.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#666;">No hay productos disponibles.</p>';
+        return;
+      }
+      grid.innerHTML = lista.map(p => `
+        <div class="product-card">
+          <div>
+            <img src="${p.imagen_url}" alt="${p.nombre}" />
+            <div class="product-name">${p.nombre}</div>
+            <div class="product-desc">${p.descripcion || ''}</div>
+          </div>
+          <div class="product-footer">
+            <span>${formatoCOP(p.precio)}</span>
+            <button class="add-btn" onclick="agregarAlCarrito(${p.id})" title="Añadir al carrito">🛒</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function agregarAlCarrito(productoId) {
+      const res = await fetch(`${API_URL}/carrito`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sesionId, productoId, cantidad: 1 })
+      });
+      if (res.ok) {
+        mostrarToast('Producto añadido');
+        actualizarContadorCarrito();
+      }
+    }
+
+    async function actualizarContadorCarrito() {
+      const res = await fetch(`${API_URL}/carrito/${sesionId}`);
+      const data = await res.json();
+      const totalItems = (data.items || []).reduce((acc, i) => acc + i.cantidad, 0);
+      document.getElementById('cartCount').textContent = totalItems;
+      return data;
+    }
+
+    async function cargarCarrito() {
+      const data = await actualizarContadorCarrito();
+      const cont = document.getElementById('carritoContenido');
+      if (!data.items || data.items.length === 0) {
+        cont.innerHTML = '<p style="text-align:center; color:#666;">Tu carrito está vacío.</p>';
+      } else {
+        cont.innerHTML = data.items.map(item => `
+          <div class="cart-item">
+            <img src="${item.imagen_url}" alt="${item.nombre}" />
+            <div class="product-name">${item.nombre}</div>
+            <div class="product-desc">Cantidad: ${item.cantidad}</div>
+            <div style="font-weight:700; font-size:13px; margin-bottom:8px;">${formatoCOP(item.subtotal)}</div>
+            <button class="btn-outline" style="padding:4px 10px; font-size:11px;" onclick="eliminarItem(${item.id})">Quitar</button>
+          </div>
+        `).join('') + `<p style="text-align:center; font-weight:700;">Total: ${formatoCOP(data.total)}</p>`;
+      }
+
+      if (!productosCache.length) productosCache = await cargarProductos();
+      renderGrid('recomendacionesGrid', productosCache.slice(0, 4));
+    }
+
+    async function eliminarItem(itemId) {
+      await fetch(`${API_URL}/carrito/${itemId}`, { method: 'DELETE' });
+      cargarCarrito();
+    }
+
+    async function cargarResumenPago() {
+      const data = await actualizarContadorCarrito();
+      const resBox = document.getElementById('resumenCompra');
+      if (!data.items || !data.items.length) {
+        resBox.innerHTML = '<p>No hay productos en el carrito.</p>';
+        return;
+      }
+      const primero = data.items[0];
+      resBox.innerHTML = `
+        <div style="font-weight:700; margin-bottom:4px;">PRODUCTO A COMPRAR</div>
+        <img src="${primero.imagen_url}" alt="${primero.nombre}" />
+        <div><strong>${primero.nombre}</strong></div>
+        <div>Cantidad: ${primero.cantidad}</div>
+        <div style="margin-top:4px; font-weight:700;">Total: ${formatoCOP(data.total)}</div>
+      `;
+    }
+
+    async function procesarPago(e) {
+      e.preventDefault();
+      const payload = {
+        sesionId,
+        nombres: document.getElementById('payNombres').value,
+        apellidos: document.getElementById('payApellidos').value,
+        celular: document.getElementById('payCelular').value,
+        tarjeta: document.getElementById('payTarjeta').value,
+        cvc: document.getElementById('payCvc').value,
+        caducidad: document.getElementById('payCaducidad').value,
+        aceptaTerminos: document.getElementById('payTerminos').checked
+      };
+
+      const res = await fetch(`${API_URL}/pagar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'No se pudo completar el pago');
+        return;
+      }
+      alert(`¡Compra aprobada! Orden #${data.ordenId} por ${formatoCOP(data.total)}`);
+      document.getElementById('pagoForm').reset();
+      actualizarContadorCarrito();
+      irVista('home');
+    }
+
+    async function registrarUsuario(e) {
+      e.preventDefault();
+      const payload = {
+        nombres: document.getElementById('regNombres').value,
+        apellidos: document.getElementById('regApellidos').value,
+        celular: document.getElementById('regCelular').value,
+        email: document.getElementById('regEmail').value
+      };
+
+      const res = await fetch(`${API_URL}/registro`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Error al registrar');
+        return;
+      }
+
+      document.getElementById('registroCard').style.display = 'none';
+      const bienvenida = document.getElementById('bienvenidaCard');
+      bienvenida.textContent = data.mensaje || 'Bienvenido a Bike store!!!';
+      bienvenida.style.display = 'block';
+    }
+
+    actualizarContadorCarrito();
+  </script>
+</body>
+</html>
